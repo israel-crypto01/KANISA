@@ -34,7 +34,7 @@ class RegisteredUserController extends Controller
     {
         $request->validate([
             'name'     => ['required', 'string', 'max:255'],
-            'email'    => ['required', 'string', 'lowercase', 'email', 'max:255'],
+            'email'    => ['nullable', 'string', 'lowercase', 'email', 'max:255'],
             'phone'    => ['required', 'string', 'max:20'],
             'gender'   => ['nullable', 'string', 'in:male,female'],
             'dob'      => ['nullable', 'date'],
@@ -43,13 +43,13 @@ class RegisteredUserController extends Controller
             'avatar'   => ['nullable', 'image', 'max:2048'],
         ]);
 
-        $email = mb_strtolower(trim($request->email));
+        $email = filled($request->email) ? mb_strtolower(trim($request->email)) : null;
         $phone = trim($request->phone);
         $movedMembers = User::where('joined_as_visitor', true)->get();
         $movedMember = $movedMembers->first(fn (User $user) => $this->normalisedPhone($user->phone) === $this->normalisedPhone($phone))
-            ?? $movedMembers->first(fn (User $user) => ! str_ends_with((string) $user->email, '@kanisa.local') && mb_strtolower((string) $user->email) === $email);
+            ?? ($email ? $movedMembers->first(fn (User $user) => ! str_ends_with((string) $user->email, '@kanisa.local') && mb_strtolower((string) $user->email) === $email) : null);
 
-        $emailOwner = User::whereRaw('LOWER(email) = ?', [$email])->first();
+        $emailOwner = $email ? User::whereRaw('LOWER(email) = ?', [$email])->first() : null;
         $phoneOwner = User::where('phone', $phone)->first();
 
         if ($emailOwner && (! $movedMember || $emailOwner->id !== $movedMember->id)) {

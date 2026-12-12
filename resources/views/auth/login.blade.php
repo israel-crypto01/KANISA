@@ -374,7 +374,7 @@
                         <!-- Email -->
                         <div class="input-box">
                             <i class="fa-solid fa-envelope"></i>
-                            <input type="email" name="email" class="input-field" value="{{ old('email') }}" required placeholder="Barua Pepe / Email">
+                            <input type="email" name="email" class="input-field" value="{{ old('email') }}" placeholder="Barua Pepe / Email (Hiari)">
                         </div>
 
                         <!-- Phone -->
